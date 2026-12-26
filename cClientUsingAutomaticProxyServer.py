@@ -291,7 +291,7 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
       True, # BOOL    fAutoLogonIfChallenged;
     );
     oWinHTTPProxyInfo = WINHTTP_PROXY_INFO();
-    sURL = str(oURL);
+    sURL = oURL.fsSerialize();
     bSuccess = oWinHTTPDLL.WinHttpGetProxyForUrl(
       oSelf.__hInternet, # HINTERNET hSession
       LPCWSTR(sURL), # LPCWSTRlpcwszUrl
@@ -332,8 +332,8 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
         "Badly formed proxy information: %s" % repr(sProxyInformation);
     (s0Scheme1, s0Scheme2, sHost, s0PortNumber) = oProxyInformationMatch.groups();
     oProxyURL = cURL(
-      sProtocol = s0Scheme1 or s0Scheme2 or "http", #oURL.sbProtocol,
-      sHost = sHost,
+      sbProtocol = (s0Scheme1 or s0Scheme2 or "http").encode("ascii"),
+      sbHost = sHost.encode("ascii"),
       u0PortNumber = int(s0PortNumber) if s0PortNumber else None,
     );
     return oProxyURL;
