@@ -286,6 +286,8 @@ class cClientUsingProxyServer(iClient, cWithCallbacks):
       "securing connection to proxy failed",
       "secured connection to proxy",
       
+      "received out-of-band data from proxy",
+
       "read bytes",
       "wrote bytes",
       

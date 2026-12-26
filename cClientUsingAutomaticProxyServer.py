@@ -174,9 +174,14 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
       "created connection to proxy",
       "terminated connection to proxy",
       
+      "securing connection to proxy",
+      "securing connection to proxy failed",
+      "secured connection to proxy",
+
       "creating connection to server through proxy",
       "creating connection to server through proxy failed",
       "created connection to server through proxy",
+      "terminated connection to server through proxy",
       
       "securing connection to server through proxy",
       "securing connection to server through proxy failed",
@@ -569,26 +574,28 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
           bzCheckHost = oSelf.__bzCheckHost,
         );
         oClient.fAddCallbacks({
-          "proxy host invalid": lambda oClient, *, sbHost: oSelf.fFireCallbacks(
+          "proxy host invalid": lambda oClient, *, sbHost, oException: oSelf.fFireCallbacks(
             "proxy host invalid",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
             sbHost = sbHost,
+            oException = oException,
           ),
-          "resolving proxy hostname": lambda oClient, *, sbHostname: oSelf.fFireCallbacks(
+          "resolving proxy hostname to ip address": lambda oClient, *, sbHostname: oSelf.fFireCallbacks(
             "resolving proxy hostname",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
             sbHostname = sbHostname,
           ),
-          "resolving proxy hostname failed": lambda oClient, *, sbHostname: oSelf.fFireCallbacks(
+          "resolving proxy hostname to ip address failed": lambda oClient, *, sbHostname, oException: oSelf.fFireCallbacks(
             "resolving proxy hostname failed",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
             sbHostname = sbHostname,
+            oException = oException,
           ),
-          "proxy hostname resolved to ip address": lambda oClient, *, sbHostname, sbIPAddress, sCanonicalName: oSelf.fFireCallbacks(
-            "proxy hostname resolved to ip address",
+          "resolved proxy hostname to ip address": lambda oClient, *, sbHostname, sbIPAddress, sCanonicalName: oSelf.fFireCallbacks(
+            "resolved proxy hostname to ip address",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
             sbHostname = sbHostname,
@@ -596,57 +603,77 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
             sCanonicalName = sCanonicalName,
           ),
           # Connecting to proxy
-          "creating connection to proxy": lambda oClient, *, oProxyServerURL, sbIPAddress: oSelf.fFireCallbacks(
+          "creating connection to proxy": lambda oClient, *, sbHost, uPortNumber, sbIPAddress: oSelf.fFireCallbacks(
             "creating connection to proxy",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
+            sbHost = sbHost,
+            uPortNumber = uPortNumber,
             sbIPAddress = sbIPAddress,
           ),
-          "creating connection to proxy failed": lambda oClient, *, oProxyServerURL, sbIPAddress, uPortNumber, oException: oSelf.fFireCallbacks(
+          "creating connection to proxy failed": lambda oClient, *, sbHost, sbIPAddress, uPortNumber, oException: oSelf.fFireCallbacks(
             "creating connection to proxy failed",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
+            sbHost = sbHost,
             sbIPAddress = sbIPAddress,
             uPortNumber = uPortNumber,
             oException = oException,
           ),
-          "created connection to proxy": lambda oClient, *, oConnection, oProxyServerURL: oSelf.fFireCallbacks(
+          "created connection to proxy": lambda oClient, *, sbHost, uPortNumber, sbIPAddress, oConnection: oSelf.fFireCallbacks(
             "created connection to proxy",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
+            sbHost = sbHost,
+            uPortNumber = uPortNumber,
+            sbIPAddress = sbIPAddress,
             oConnection = oConnection,
           ),
-          "terminated connection to proxy": lambda oClient, *, oConnection, oProxyServerURL: oSelf.fFireCallbacks(
+          "terminated connection to proxy": lambda oClient, *, sbHost, uPortNumber, sbIPAddress, oConnection: oSelf.fFireCallbacks(
             "terminated connection to proxy",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
+            sbHost = sbHost,
+            uPortNumber = uPortNumber,
+            sbIPAddress = sbIPAddress,
             oConnection = oConnection,
           ),
           # Securing connection to proxy
-          "securing connection to proxy": lambda oClient, *, oConnection, oProxyServerURL, oSSLContext: oSelf.fFireCallbacks(
+          "securing connection to proxy": lambda oClient, *, sbHost, uPortNumber, sbIPAddress, oConnection, oSSLContext: oSelf.fFireCallbacks(
             "securing connection to proxy",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
+            sbHost = sbHost,
+            uPortNumber = uPortNumber,
+            sbIPAddress = sbIPAddress,
             oConnection = oConnection,
             oSSLContext = oSSLContext,
           ),
-          "securing connection to proxy failed": lambda oClient, *, oConnection, oProxyServerURL, oSSLContext, oException: oSelf.fFireCallbacks(
+          "securing connection to proxy failed": lambda oClient, *, sbHost, uPortNumber, sbIPAddress, oConnection, oSSLContext, oException: oSelf.fFireCallbacks(
             "securing connection to proxy failed",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
+            sbHost = sbHost,
+            uPortNumber = uPortNumber,
+            sbIPAddress = sbIPAddress,
             oConnection = oConnection,
             oSSLContext = oSSLContext,
             oException = oException,
           ),
-          "secured connection to proxy": lambda oClient, *, oConnection, oProxyServerURL, oSSLContext: oSelf.fFireCallbacks(
+          "secured connection to proxy": lambda oClient, *, sbHost, uPortNumber, sbIPAddress, oConnection, oSSLContext: oSelf.fFireCallbacks(
             "secured connection to proxy",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
+            sbHost = sbHost,
+            uPortNumber = uPortNumber,
+            sbIPAddress = sbIPAddress,
             oConnection = oConnection,
             oSSLContext = oSSLContext,
           ),
           "received out-of-band data from proxy": lambda oClient, *, oConnection, sbOutOfBandData: oSelf.fFireCallbacks(
             "received out-of-band data from proxy",
+            oProxyServerURL = oProxyServerURL,
+            oClient = oClient,
             oConnection = oConnection,
             sbOutOfBandData = sbOutOfBandData,
           ),
@@ -698,7 +725,7 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
             oResponse = oResponse,
           ),
           # Connecting to server through proxy
-          "creating connection to server through proxy": lambda oClient, *, oConnection, sbServerHost, uServerPortNumber: oSelf.fFireCallbacks(
+          "creating connection to server through proxy": lambda oClient, *, oProxyServerURL, oConnection, sbServerHost, uServerPortNumber: oSelf.fFireCallbacks(
             "creating connection to server through proxy",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
@@ -706,7 +733,7 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
             sbServerHost = sbServerHost,
             uServerPortNumber = uServerPortNumber,
           ),
-          "creating connection to server through proxy failed": lambda oClient, *, oConnection, sbServerHost, uServerPortNumber, uStatusCode: oSelf.fFireCallbacks(
+          "creating connection to server through proxy failed": lambda oClient, *, oProxyServerURL, oConnection, sbServerHost, uServerPortNumber, uStatusCode: oSelf.fFireCallbacks(
             "creating connection to server through proxy failed",
             oClient = oClient,
             oProxyServerURL = oProxyServerURL,
@@ -715,7 +742,7 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
             uServerPortNumber = uServerPortNumber,
             uStatusCode = uStatusCode,
           ),
-          "created connection to server through proxy": lambda oClient, *, oConnection, sbServerHost, uServerPortNumber: oSelf.fFireCallbacks(
+          "created connection to server through proxy": lambda oClient, *, oProxyServerURL, oConnection, sbServerHost, uServerPortNumber: oSelf.fFireCallbacks(
             "created connection to server through proxy",
             oClient = oClient,
             oProxyServerURL = oProxyServerURL,
@@ -723,7 +750,7 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
             sbServerHost = sbServerHost,
             uServerPortNumber = uServerPortNumber,
           ),
-          "terminated connection to server through proxy": lambda oClient, *, oConnection, sbServerHost, uServerPortNumber: oSelf.fFireCallbacks(
+          "terminated connection to server through proxy": lambda oClient, *, oProxyServerURL, oConnection, sbServerHost, uServerPortNumber: oSelf.fFireCallbacks(
             "terminated connection to server through proxy",
             oClient = oClient,
             oProxyServerURL = oProxyServerURL,
@@ -732,8 +759,8 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
             uServerPortNumber = uServerPortNumber,
           ),
           # Securing connection to server through proxy
-          "securing connection to server through proxy": lambda oClient, *, oConnection, sbServerHost, uServerPortNumber, oSSLContext: oSelf.fFireCallbacks(
-            "connection to server through proxy created",
+          "securing connection to server through proxy": lambda oClient, *, oProxyServerURL, oConnection, sbServerHost, uServerPortNumber, oSSLContext: oSelf.fFireCallbacks(
+            "securing connection to server through proxy",
             oClient = oClient,
             oProxyServerURL = oProxyServerURL,
             oConnection = oConnection,
@@ -741,7 +768,7 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
             uServerPortNumber = uServerPortNumber,
             oSSLContext = oSSLContext,
           ),
-          "securing connection to server through proxy failed": lambda oClient, *, oConnection, sbServerHost, uServerPortNumber, oSSLContext, oException: oSelf.fFireCallbacks(
+          "securing connection to server through proxy failed": lambda oClient, *, oProxyServerURL, oConnection, sbServerHost, uServerPortNumber, oSSLContext, oException: oSelf.fFireCallbacks(
             "securing connection to server through proxy failed",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
@@ -751,7 +778,7 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
             oSSLContext = oSSLContext,
             oException = oException, 
           ),
-          "secured connection to server through proxy": lambda oClient, *, oConnection, sbServerHost, uServerPortNumber, oSSLContext: oSelf.fFireCallbacks(
+          "secured connection to server through proxy": lambda oClient, *, oProxyServerURL, oConnection, sbServerHost, uServerPortNumber, oSSLContext: oSelf.fFireCallbacks(
             "secured connection to server through proxy",
             oProxyServerURL = oProxyServerURL,
             oClient = oClient,
