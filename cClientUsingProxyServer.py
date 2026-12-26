@@ -348,23 +348,12 @@ class cClientUsingProxyServer(iClient, cWithCallbacks):
   def fTerminate(oSelf):
     oSelf.__oPropertyAccessTransactionLock.fAcquire();
     try:
-      # We'll run through all the steps no matter what.
       if oSelf.bTerminated:
-        fShowDebugOutput("Already terminated.");
-        return True;
+        return fShowDebugOutput("Already terminated.");
       oSelf.__bStopping = True;
-      aoConnectionsThatShouldBeTerminated = oSelf.__faoGetAllConnections();
     finally:
       oSelf.__oPropertyAccessTransactionLock.fRelease();
-    if len(aoConnectionsThatShouldBeTerminated) == 0:
-      # We terminated when there were no connections: we are terminated.
-      fShowDebugOutput("Terminated.");
-      oSelf.__oTerminatedLock.fRelease();
-      oSelf.fFireCallbacks("terminated");
-    else:
-      for oConnection in aoConnectionsThatShouldBeTerminated:
-        fShowDebugOutput("Terminating connection to proxy server %s..." % oConnection);
-        oConnection.fTerminate();
+    oSelf.__oConnectionsToProxyPool.fTerminate();
   
   @ShowDebugOutput
   def fWait(oSelf):

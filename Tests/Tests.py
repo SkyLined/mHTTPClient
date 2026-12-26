@@ -42,6 +42,8 @@ try:
   
   from mHTTPClient import cClient;
   from mHTTPProtocol import cURL;
+  from fTestProxyTermination import fTestProxyTermination;
+  fTestProxyTermination();
   
   try:
     import mSSL as m0SSL;
