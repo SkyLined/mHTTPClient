@@ -232,7 +232,7 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
         # We stopped when there were no clients: we are terminated.
         fShowDebugOutput("Terminated.");
         oSelf.__oTerminatedLock.fRelease();
-        oSelf.fFireEvent("terminated");
+        oSelf.fFireCallbacks("terminated");
     else:
       oDirectClient.fStop();
     for oClientUsingProxyServer in aoClientsUsingProxyServer:
@@ -255,7 +255,7 @@ class cClientUsingAutomaticProxyServer(iClient, cWithCallbacks):
         # We terminated when there were no clients: we are terminated.
         fShowDebugOutput("Terminated.");
         oSelf.__oTerminatedLock.fRelease();
-        oSelf.fFireEvent("terminated");
+        oSelf.fFireCallbacks("terminated");
     else:
       oDirectClient.fTerminate();
     for oClientUsingProxyServer in aoClientsUsingProxyServer:
